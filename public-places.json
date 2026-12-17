@@ -107,8 +107,16 @@
       "category": "mall",
       "lat": 31.225811,
       "lng": 121.49827,
-      "visitedOn": "2026-09-19",
-      "photo": "assets/visits/bfc-20260919.jpg",
+      "visits": [
+        {
+          "visitedOn": "2026-09-19",
+          "photo": "assets/visits/bfc-20260919.jpg"
+        },
+        {
+          "visitedOn": "2026-11-29",
+          "photo": "assets/visits/bfc-20261129.jpg"
+        }
+      ],
       "score": 4.5
     },
     {
@@ -119,7 +127,15 @@
       "category": "mall",
       "lat": 31.140943,
       "lng": 121.513272,
-      "visitedOn": "2026-09-13"
+      "visits": [
+        {
+          "visitedOn": "2026-09-13"
+        },
+        {
+          "visitedOn": "2026-12-08",
+          "photo": "assets/visits/jinyi-20261208.jpg"
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -295,8 +311,16 @@
       "category": "mall",
       "lat": 31.15262,
       "lng": 121.477815,
-      "visitedOn": "2026-03-01",
-      "photo": "assets/visits/jingyao-qiantan-20260301.jpg"
+      "visits": [
+        {
+          "visitedOn": "2026-03-01",
+          "photo": "assets/visits/jingyao-qiantan-20260301.jpg"
+        },
+        {
+          "visitedOn": "2026-12-13",
+          "photo": "assets/visits/jingyao-qiantan-20261213.jpg"
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -698,6 +722,39 @@
           "photo": "assets/visits/shiboyuan-20261025.jpg"
         }
       ]
+    },
+    {
+      "provider": "tencent",
+      "poiId": "2175945957549138701",
+      "name": "三亚湾丽禾温德姆酒店",
+      "address": "海南省三亚市天涯区三亚湾新城路93号1-2栋",
+      "category": "hotel",
+      "lat": 18.290917,
+      "lng": 109.43081,
+      "visitedOn": "2026-12-03",
+      "photo": "assets/visits/sanya-wyndham-20261203.jpg"
+    },
+    {
+      "provider": "tencent",
+      "poiId": "9185295546104682149",
+      "name": "三亚湾",
+      "address": "海南省三亚市天涯区",
+      "category": "water",
+      "lat": 18.285613,
+      "lng": 109.444577,
+      "visitedOn": "2026-12-04",
+      "photo": "assets/visits/sanya-bay-20261204.jpg"
+    },
+    {
+      "provider": "tencent",
+      "poiId": "8473676952245430965",
+      "name": "优力体少儿体适能",
+      "address": "上海市浦东新区三林镇春眺路160号",
+      "category": "other",
+      "lat": 31.146626,
+      "lng": 121.473894,
+      "visitedOn": "2026-12-12",
+      "photo": "assets/visits/youliti-20261212.jpg"
     }
   ]
 }
