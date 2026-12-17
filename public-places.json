@@ -744,6 +744,17 @@
       "lng": 109.444577,
       "visitedOn": "2026-12-04",
       "photo": "assets/visits/sanya-bay-20261204.jpg"
+    },
+    {
+      "provider": "tencent",
+      "poiId": "8473676952245430965",
+      "name": "优力体少儿体适能",
+      "address": "上海市浦东新区三林镇春眺路160号",
+      "category": "other",
+      "lat": 31.146626,
+      "lng": 121.473894,
+      "visitedOn": "2026-12-12",
+      "photo": "assets/visits/youliti-20261212.jpg"
     }
   ]
 }
