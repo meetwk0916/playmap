@@ -14,7 +14,7 @@ try {
   const base = new URL(address.endsWith('/') ? address : `${address}/`);
   if (!['http:', 'https:'].includes(base.protocol)) throw new Error('Expected HTTP(S) base URL');
   const assets = git('ls-tree', '-r', '--name-only', commit, 'assets/').toString().trim().split('\n').filter(Boolean);
-  const expectedFiles = ['index.html', 'public-places.json', ...assets, 'maintainer.html'].map(path => ({ path, bytes: path === 'maintainer.html' ? null : git('show', `${commit}:${path}`) }));
+  const expectedFiles = ['index.html', 'album.html', 'public-places.json', ...assets, 'maintainer.html'].map(path => ({ path, bytes: path === 'maintainer.html' ? null : git('show', `${commit}:${path}`) }));
   const deadline = Date.now() + 180000;
   let results, deployment;
   while (true) {

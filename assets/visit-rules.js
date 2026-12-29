@@ -22,5 +22,17 @@ function inspect(visit) {
     /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo) && photo.length <= 450000);
   return { ageMonths: months, reflection: reflection, validPhoto: validPhoto, complete: months >= 0 && validPhoto };
 }
-window.VisitRules = { birthDate: birthDate, today: today, inspect: inspect };
+function completeVisits(raw) {
+  var candidates = !Object.hasOwn(raw, 'visits') ? [raw] : raw.visits;
+  if (!Array.isArray(candidates)) return [];
+  var dates = new Set();
+  return candidates.filter(function (visit) {
+    if (!visit || typeof visit !== 'object' || Array.isArray(visit) ||
+        !inspect(visit).complete || dates.has(visit.visitedOn)) return false;
+    dates.add(visit.visitedOn);
+    return true;
+  }).sort(function (a, b) { return b.visitedOn.localeCompare(a.visitedOn); });
+}
+
+window.VisitRules = { birthDate, today, inspect, completeVisits };
 })();

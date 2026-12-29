@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 
 test('production verifier compares commit bytes and fails closed', async t => {
   const cwd = await mkdtemp(join(tmpdir(), 'playmap-release-'));
-  const files = { 'index.html': '<html>fixture</html>', 'public-places.json': '{"places":[]}', 'assets/test.jpg': 'photo', 'assets/visit-rules.js': 'window.VisitRules = {};' };
+  const files = { 'index.html': '<html>fixture</html>', 'album.html': '<html>album</html>', 'public-places.json': '{"places":[]}', 'assets/test.jpg': 'photo', 'assets/visit-rules.js': 'window.VisitRules = {};' };
   let mode = 'normal';
   let attempts = 0;
   const server = createServer((req, res) => {
@@ -29,6 +29,7 @@ test('production verifier compares commit bytes and fails closed', async t => {
     if (path === 'assets/test.jpg' && mode === 'transient' && attempts === 1) { res.writeHead(503).end(); return; }
     if (path === 'maintainer.html') { res.writeHead(mode === 'exposed' ? 200 : 404).end(); return; }
     res.end(mode === 'stale' && path === 'index.html' ? 'old page' :
+      mode === 'stale-album' && path === 'album.html' ? 'old album' :
       mode === 'stale-rules' && path === 'assets/visit-rules.js' ? 'old rules' : files[path]);
   });
   try {
@@ -49,7 +50,7 @@ test('production verifier compares commit bytes and fails closed', async t => {
       child.on('error', reject);
       child.on('close', code => { try { resolve({ code, report: JSON.parse(stdout) }); } catch { reject(new Error(stderr || stdout)); } });
     });
-    for (const scenario of ['normal', 'transient', 'stale', 'stale-rules', 'exposed']) {
+    for (const scenario of ['normal', 'transient', 'stale', 'stale-album', 'stale-rules', 'exposed']) {
       await t.test(scenario, async () => {
         mode = scenario; attempts = 0;
         const { code, report } = await run();
