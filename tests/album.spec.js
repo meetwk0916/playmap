@@ -123,3 +123,32 @@ test('large album orders repeats and same-day visits, recovers a broken photo af
   await expect(front.locator('img')).toHaveAttribute('src',places[20].photo);
   await front.locator('img').evaluate(img=>img.decode());
 });
+
+test('arrow keys keep focus on the visible print',async ({page})=>{
+  await openAlbum(page,[sample,{...sample,poiId:'other'}]);
+  const front=page.locator('.print:not([data-side])');
+  await front.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(front).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(front).toBeFocused();
+});
+
+test('turning pages offline recovers the failed frame on reconnection',async ({page,context})=>{
+  const photos=[photo,'assets/visits/bfc-20260919.jpg','assets/visits/bfc-20261129.jpg',
+    'assets/visits/baiyulan-guangchang-20251206.jpg'];
+  await openAlbum(page,photos.map((photo,i)=>({...sample,photo,poiId:String(i)})));
+  const front=page.locator('.print:not([data-side])');
+  await front.locator('img').evaluate(img=>img.decode());
+  await context.setOffline(true);
+  const failed=page.waitForEvent('requestfailed',r=>r.url().endsWith(photos[2]));
+  await page.keyboard.press('ArrowRight');
+  await failed;
+  await page.keyboard.press('ArrowRight');
+  await expect(front).toContainText('重试');
+  await context.setOffline(false);
+  await expect(front).not.toContainText('重试');
+  await expect(front.locator('img')).toHaveAttribute('src',photos[2]);
+  await front.locator('img').evaluate(img=>img.decode());
+  await expect(page.locator('#count')).toHaveText('03 / 04');
+});

@@ -1670,8 +1670,8 @@ function revealFrame(frame) {
   items.scrollTo({ left: next, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
-function showFrameVisit(place, visit) {
-  var frame = Array.from($('filmstripItems').children).find(item => item.dataset.placeId === place.id);
+function showFrameVisit(place, visit, frame) {
+  if (!frame) frame = Array.from($('filmstripItems').children).find(item => item.dataset.placeId === place.id);
   if (!frame) return;
   var date = visit.visitedOn.replace(/-/g, '.');
   frame.querySelector('time').dateTime = visit.visitedOn;
@@ -1703,13 +1703,12 @@ function renderFilmstrip() {
   if (signature !== filmSignature) {
     filmSignature = signature;
     $('filmstripItems').innerHTML = places.map(function (place, index) {
-      return '<button class="film-frame" type="button" data-place-id="' + escapeHtml(place.id) + '" aria-label="' +
-        escapeHtml(place.name) + '，' + place.visit.visitedOn.replace(/-/g, '.') + ' 到访，在地图上选中">' +
-        '<img src="' + escapeHtml(place.visit.photo) + '" alt="" loading="lazy" decoding="async">' +
+      return '<button class="film-frame" type="button" data-place-id="' + escapeHtml(place.id) + '">' +
+        '<img alt="" loading="lazy" decoding="async">' +
         '<em class="film-number" aria-hidden="true">' + String(index + 1).padStart(2, '0') + '</em>' +
-        '<time datetime="' + escapeHtml(place.visit.visitedOn) + '">' + place.visit.visitedOn.replace(/-/g, '.') + '</time>' +
-        '<span class="film-name">' + escapeHtml(place.name) + '</span></button>';
+        '<time></time><span class="film-name">' + escapeHtml(place.name) + '</span></button>';
     }).join('');
+    places.forEach((place, index) => showFrameVisit(place, place.visit, $('filmstripItems').children[index]));
     filmTabIndex = 0;
     $('filmstripItems').scrollLeft = 0;
   }
@@ -1985,6 +1984,7 @@ var detailNavigation = (function () {
     if (!session) return;
     var place = neighbors(session.place)[direction];
     if (!place) return;
+    leaveAlbumVisit();
     session.place = place;
     setSelectedPlace(place);
     renderDetail(place, neighbors(place), step);
@@ -2012,7 +2012,15 @@ var detailNavigation = (function () {
     return true;
   }
 
+  function leaveAlbumVisit() {
+    if (!session || $('albumReturn').hidden) return;
+    showFrameVisit(session.place, session.place.visit);
+    $('albumReturn').hidden = true;
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
+
   function end() {
+    leaveAlbumVisit();
     if (session && session.observer) session.observer.disconnect();
     session = null;
   }
@@ -2128,13 +2136,12 @@ function bindVisitCarousel(place) {
     detail.querySelector('.visit-date').outerHTML = visitDateHtml(place.visits[index]);
     newer.setAttribute('aria-disabled', index === 0);
     older.setAttribute('aria-disabled', index === last);
-    showFrameVisit(place, place.visits[index]);
+    if (!$('albumReturn').hidden) showFrameVisit(place, place.visits[index]);
     position.textContent = (index + 1) + ' / ' + place.visits.length;
   });
 }
 
 function renderDetail(p, adjacent, step) {
-  if (p.visits.length > 1) showFrameVisit(p, p.visit);
   var cat = categoryOf(p.category);
   $('detailContent').innerHTML = '<div class="detail-head">' +
     '<div class="d-emoji cat-bg-' + cat.value + '" aria-hidden="true">' + cat.emoji + '</div>' +

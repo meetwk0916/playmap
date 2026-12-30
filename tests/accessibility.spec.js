@@ -2032,3 +2032,19 @@ test('album preserves original city and category and tolerates missing visit or 
   await expect(page.locator('#toast')).toContainText('这次到访已不可用');
   await expect(page.locator('#drawerDetail')).toHaveAttribute('aria-hidden','true');
 });
+
+test('leaving album detail restores the latest film frame and clears the return link',async ({page})=>{
+  await serveVisits(page,[repeatPlace,{...visit,poiId:'other',name:'其他地点',visitedOn:'2025-07-01'}]);
+  await page.goto('/index.html#poi=visit-1&date='+olderVisit.visitedOn);
+  const frame=page.locator('.film-frame[data-place-id="public:visit-1"]');
+  await expect(frame.locator('img')).toHaveAttribute('src',olderVisit.photo);
+  await page.getByRole('button',{name:'关闭地点详情'}).click();
+  await expect(frame.locator('img')).toHaveAttribute('src',newerVisit.photo);
+  await frame.click();
+  await expect(page.locator('#albumReturn')).toBeHidden();
+  await page.goto('/');
+  await page.goto('/index.html#poi=visit-1&date='+olderVisit.visitedOn);
+  await expect(frame.locator('img')).toHaveAttribute('src',olderVisit.photo);
+  await page.locator('#btnNextPlacePrimary').click();
+  await expect(frame.locator('img')).toHaveAttribute('src',newerVisit.photo);
+});

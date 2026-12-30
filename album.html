@@ -118,7 +118,7 @@ function loadPhoto(card,src) {
 }
 window.addEventListener('online', () => {
   for (const card of stack.querySelectorAll('[data-failed]')) {
-    loadPhoto(card,card.querySelector('img').src);
+    loadPhoto(card,frames[card.dataset.index].visit.photo);
   }
 });
 
@@ -148,14 +148,15 @@ function render(direction = 0) {
       if (swiped && event.detail) return;
       if (card.hasAttribute('data-failed')) return loadPhoto(card,visit.photo);
       step(offset || 1);
-      if (!event.detail) stack.lastElementChild.focus({preventScroll:true});
     };
     cards.push(card);
     if (!offset && direction && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       card.animate([{transform:'translateX('+direction*28+'%) rotate('+direction*9+'deg) scale(.96)'},{transform:'rotate(-3deg)'}],{duration:390,easing:'cubic-bezier(.2,.75,.22,1)'});
     }
   }
+  const focused = stack.contains(document.activeElement);
   stack.replaceChildren(...cards);
+  if (focused) stack.lastElementChild.focus({preventScroll:true});
   byId('count').textContent = String(current+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
 }
 function pause() {
