@@ -159,15 +159,42 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause()});
 stack.addEventListener('mouseenter',pause);
 stack.addEventListener('focusin',pause);
-let start, swiped = false;
-stack.onpointerdown = e=>{start=e.clientX;swiped=false};
-stack.onpointerup = e=>{
-  if (start == null) return;
-  const distance = e.clientX-start;
-  start = null;
-  if (Math.abs(distance)>35) {swiped=true;step(Math.sign(-distance))}
+let drag = null, swiped = false;
+stack.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0 || drag) return;
+  swiped = false;
+  const button = event.target.closest('.print');
+  if (!button || frames.length < 2) return;
+  pause();
+  button.setPointerCapture(event.pointerId);
+  const card = stack.lastElementChild;
+  card.getAnimations().forEach(animation => animation.cancel());
+  drag = {id:event.pointerId, start:event.clientX, card};
 };
-stack.onpointercancel = ()=>{start=null};
+stack.onpointermove = event => {
+  if (event.pointerId !== drag?.id) return;
+  const distance = event.clientX - drag.start;
+  if (Math.abs(distance) > 6) swiped = true;
+  if (swiped) drag.card.style.translate = distance + 'px';
+};
+function finishDrag(event) {
+  if (!drag || (event.pointerId != null && drag.id !== event.pointerId)) return;
+  const {card,start} = drag;
+  drag = null;
+  const released = event.type === 'pointerup';
+  const distance = event.clientX - start;
+  const from = card.style.translate;
+  card.style.translate = '';
+  if (released && Math.abs(distance) > 35) {
+    swiped = true;
+    step(Math.sign(-distance));
+  } else if (from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    card.animate([{translate:from},{translate:'0px'}],{duration:180,easing:'ease-out'});
+  }
+}
+stack.onpointerup = stack.onpointercancel = stack.onlostpointercapture = finishDrag;
+window.addEventListener('resize',finishDrag);
+window.addEventListener('blur',finishDrag);
 async function load() {
   try {
     const response = await fetch('public-places.json',{signal:AbortSignal.timeout(5000)});

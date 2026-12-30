@@ -33,3 +33,45 @@ test('album stays usable when the public file is unavailable', async ({page}) =>
   await expect(page.locator('#play')).toBeDisabled();
   await expect(page.locator('nav a')).toBeVisible();
 });
+
+const photo = 'assets/visits/disney-20260912.jpg';
+const sample = {provider:'tencent',poiId:'test',name:'公园',lat:31,lng:121,photo,visitedOn:'2025-01-01'};
+async function openAlbum(page,places,query='') {
+  await page.route('**/public-places.json',route=>route.fulfill({json:{places}}));
+  await page.goto('/album.html'+query);
+  await expect(page.locator('.print:not([data-side])')).toBeVisible();
+}
+
+test.describe('touch album',()=>{
+  test.use({hasTouch:true});
+  test('drag follows touch, rebounds, cancels and changes only once after reversal',async ({page})=>{
+    await openAlbum(page,[sample,{...sample,poiId:'2',name:'乐园',visitedOn:'2026-09-12'},
+      {...sample,poiId:'3',name:'博物馆',visitedOn:'2026-11-01'}],'?play=1');
+    const front=page.locator('.print:not([data-side])');
+    const client=await page.context().newCDPSession(page);
+    const touch=(type,x)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y:400}]});
+    const left=async()=>Math.round((await front.boundingBox()).x);
+    const origin=await left();
+    await touch('touchStart',180);
+    await touch('touchMove',155);
+    await expect.poll(left).toBeLessThan(origin-15);
+    await touch('touchEnd');
+    await expect.poll(left).toBe(origin);
+    await expect(page.locator('#play')).toHaveAccessibleName('播放胶卷');
+    await touch('touchStart',180);
+    await touch('touchMove',10);
+    await touch('touchCancel');
+    await expect.poll(left).toBe(origin);
+    await expect(page.locator('#count')).toHaveText('01 / 03');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await touch('touchStart',180);
+    await touch('touchMove',290);
+    await touch('touchMove',5);
+    await touch('touchEnd');
+    await page.setViewportSize({width:812,height:375});
+    await expect(page.locator('#count')).toHaveText('02 / 03');
+    await expect(front).toContainText('乐园2026.09.122岁3个月');
+    await page.keyboard.press('ArrowRight');
+    await expect(front).toContainText('博物馆');
+  });
+});
