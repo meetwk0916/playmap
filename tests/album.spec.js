@@ -75,3 +75,27 @@ test.describe('touch album',()=>{
     await expect(front).toContainText('博物馆');
   });
 });
+
+test('long names leave the date on a legible dark plate and controls reachable',async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await openAlbum(page,[{...sample,name:'很长的公园名称'.repeat(8)}, {...sample,poiId:'2'}]);
+  for (const [width,height] of [[320,568],[1024,768],[844,390]]) {
+    await page.setViewportSize({width,height});
+    const date=page.locator('.print:not([data-side]) time');
+    await expect(date).toBeInViewport({ratio:1});
+    expect((await date.boundingBox()).y+(await date.boundingBox()).height).toBeLessThan((await page.locator('nav').boundingBox()).y);
+    const contrast=await date.evaluate(el=>{
+      function luminance(rgb) {
+        const [r,g,b]=rgb.match(/[0-9.]+/g).map(n=>n/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+        return .2126*r+.7152*g+.0722*b;
+      }
+      const style=getComputedStyle(el);
+      return (luminance(style.color)+.05)/(luminance(style.backgroundColor)+.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    await page.locator('#prev').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#play')).toBeFocused();
+    await expect(page.locator('#play')).toHaveCSS('outline-style','solid');
+  }
+});

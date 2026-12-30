@@ -6,6 +6,7 @@
 <meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#1C1B18" />
 <title>11去哪玩 🧸</title>
+<link rel="stylesheet" href="assets/film.css">
 <style>
 /* ============================================================
    全局样式（移动优先 / 胶片相机与冲印店：胶片黑 + 胶卷盒黄 + 相纸白）
@@ -17,7 +18,6 @@
   --selection: #F16A45;     /* 珊瑚：选中图钉与选中画格 */
   --ink: #1C1B18;           /* 胶片黑：顶栏、片基、主按钮 */
   --ink-soft: #2E2B26;
-  --stamp: #FF9A3D;         /* 照片右下角的日期压印橙 */
   --action: #1C1B18;
   --bg: #F4EFE3;            /* 相纸白背景 */
   --primary: #8C8474;       /* 暖灰（仅用于边框/装饰，不承载白字） */
@@ -86,9 +86,6 @@
   --font-display: ui-rounded, "SF Pro Rounded", "PingFang SC", -apple-system, sans-serif;
   --font-code: ui-monospace, "SF Mono", Menlo, "Roboto Mono", monospace;
   /* 足迹胶卷：胶片黑片基，齿孔透出相纸色，画格上是橙色日期压印 */
-  --film-base: #262420;
-  --film-base-deep: #151412;
-  --film-frame: #F3ECDC;
   --film-hole: rgba(244, 239, 227, 0.92);
   --film-height: 184px;
 }
@@ -706,7 +703,7 @@ body:has(#mapFallback[hidden]) #drawerDetail { --detail-map-peek:220px; }
 #btnPlaceList { min-width:48px; min-height:44px; padding:0 12px; border:0; border-radius:15px; background:var(--brand-sun); color:var(--ink); font-weight:800; font-variant-numeric:tabular-nums; box-shadow:inset 0 -3px 0 var(--ink-shade); }
 /* Footprint filmstrip: the default browse and selection surface for 11's visit record book.
    片基是胶片黑，上下两排圆角齿孔；画格不再是卡片，而是直接嵌在片基里的正片，日期用相机的橙色压印。 */
-#filmstrip { position:fixed; z-index:17; left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right)); bottom:calc(30px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; height:var(--film-height); padding:18px 12px; border:1px solid var(--film-base-deep); border-radius:10px; background:linear-gradient(180deg, var(--film-base), var(--film-base-deep)); box-shadow:var(--shadow-button); overflow:hidden; }
+#filmstrip { position:fixed; z-index:17; left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right)); bottom:calc(30px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; height:var(--film-height); padding:18px 12px; border:1px solid var(--film-base-deep); border-radius:10px; overflow:hidden; }
 #filmstrip::before, #filmstrip::after { content:''; position:absolute; left:6px; right:6px; height:8px; background:var(--film-hole); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Crect x='5' y='.5' width='10' height='7' rx='2'/%3E%3C/svg%3E") repeat-x left center; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Crect x='5' y='.5' width='10' height='7' rx='2'/%3E%3C/svg%3E") repeat-x left center; pointer-events:none; }
 #filmstrip::before { top:5px; }
 #filmstrip::after { bottom:5px; }
@@ -719,14 +716,14 @@ body:has(#mapFallback[hidden]) #drawerDetail { --detail-map-peek:220px; }
 #filmstripItems::-webkit-scrollbar-track { background:var(--film-base); border-radius:2px; }
 #filmstripItems::-webkit-scrollbar-thumb { background:var(--brand-sun); border-radius:2px; }
 .film-frame { --photo-h:68px; position:relative; display:flex; flex-direction:column; justify-content:flex-start; flex:0 0 116px; min-width:44px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--film-frame); text-align:left; overflow:hidden; scroll-snap-align:start; transition:transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
-.film-frame img { display:block; flex:none; width:100%; height:var(--photo-h); object-fit:cover; border:2px solid var(--film-frame); border-radius:5px; background:var(--ink-soft); transition:border-color var(--dur-fast) var(--ease-out); }
+.film-frame img { display:block; flex:none; width:100%; height:var(--photo-h); object-fit:cover; border:3px solid var(--film-frame); border-radius:3px; box-shadow:1px 2px 3px var(--film-shade); background:var(--ink-soft); transition:border-color var(--dur-fast) var(--ease-out); }
 #detailContent .btn-nav { flex:0 0 48px; padding:0; border:1px solid var(--line); background:var(--sun-soft); color:var(--text); font-size:20px; }
 #btnNextPlacePrimary { background:var(--action); color:var(--card); font-weight:800; box-shadow:var(--shadow-button); }
 #detailContent #btnPreviousPlace { flex:0 0 auto; min-height:44px; border:1px solid var(--line-strong); background:var(--card); color:var(--text); padding:8px 12px; }
 #btnPreviousPlace:disabled, #btnNextPlacePrimary:disabled { opacity:.45; cursor:default; box-shadow:none; }
 .film-number { position:absolute; top:5px; left:5px; padding:1px 5px; border-radius:3px; background:var(--film-base-deep); color:var(--brand-sun); font-family:var(--font-code); font-size:9px; font-weight:700; font-style:normal; line-height:13px; letter-spacing:.08em; }
 /* 日期压印：老相机右下角那行橙色数字，压在照片内，永远盖不到下排齿孔 */
-.film-frame time { position:absolute; top:calc(var(--photo-h) - 19px); right:5px; display:block; padding:1px 4px; border-radius:2px; background:var(--imprint-plate); color:var(--stamp); font-family:var(--font-code); font-size:10px; font-weight:700; line-height:12px; letter-spacing:.04em; white-space:nowrap; }
+.film-frame time { position:absolute; bottom:auto; top:calc(var(--photo-h) - 21px); right:5px; }
 .film-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; padding:4px 3px 0; font-size:12px; line-height:14px; font-weight:600; overflow:hidden; }
 @media (hover:hover) {
   .film-frame:hover img { border-color:var(--brand-sun); }
@@ -800,7 +797,7 @@ body:has(#filmstrip:not([hidden])) #map .tmap-scale-control { display:none; }
   #filmstrip { left:24px; right:auto; width:fit-content; min-width:560px; max-width:calc(100vw - 48px); }
   .film-frame { --photo-h:72px; flex-basis:128px; }
 }
-#filmstripHead .album-button { position:relative; border:0; border-radius:999px; background:var(--brand-sun); color:var(--ink); min-width:44px; min-height:28px; padding:0 11px; font-size:13px; font-weight:800; }
+#filmstripHead .album-button { position:relative; border:0; border-radius:999px; min-width:44px; min-height:28px; padding:0 11px; font-size:13px; font-weight:800; }
 #filmstripHead .album-button::after { content:''; position:absolute; inset:-16px 0 0; }
 /* ============================================================
    冲印店：详情是一张带白边的相纸，右下角有相机的橙色日期压印
@@ -906,7 +903,7 @@ body:has(#filmstrip:not([hidden])) #map .tmap-scale-control { display:none; }
 </div>
 
 <section id="filmstrip" aria-label="11 的足迹胶卷" hidden>
-  <div id="filmstripHead"><strong id="filmstripTitle">11 的足迹胶卷</strong><button type="button" class="album-button" id="albumPlay" hidden>播放胶卷</button></div>
+  <div id="filmstripHead"><strong id="filmstripTitle">11 的足迹胶卷</strong><button type="button" class="album-button" id="albumPlay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L20 12 7 20Z"/></svg>播放胶卷</button></div>
   <div id="filmstripItems" role="group" aria-label="按到访日期排列的记录，可用左右方向键逐格移动"></div>
 </section>
 

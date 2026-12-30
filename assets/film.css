@@ -1,0 +1,44 @@
+/* 地图胶片和相册共用的相纸、日期和播放控件。 */
+:root {
+  --film-base: #262420;
+  --film-base-deep: #151412;
+  --film-frame: #fffef6;
+  --film-sun: #ffd65b;
+  --film-shine: rgba(255,255,255,.28);
+  --film-shade: rgba(32,17,5,.35);
+  --film-panel: url(paper-grain.svg), linear-gradient(var(--film-base),var(--film-base-deep));
+  --film-shadow: inset 0 1px var(--film-shine), 0 2px 2px var(--film-base-deep), 2px 7px 13px var(--film-shade);
+  --stamp: #ff9a3d;
+}
+#filmstrip, nav.album-controls {
+  background: var(--film-panel);
+  box-shadow: var(--film-shadow);
+}
+.film-frame time, .print time {
+  width: fit-content;
+  border-radius: 3px;
+  background: var(--film-base-deep);
+  color: var(--stamp);
+  padding: 2px 5px;
+  font: 700 11px/1.15 ui-monospace, 'SF Mono', Menlo, monospace;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+#albumPlay, #play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--film-sun);
+  color: var(--film-base-deep);
+  box-shadow: inset 0 1px var(--film-shine), inset 0 -3px var(--film-shade);
+}
+#albumPlay svg { width: 14px; height: 14px; fill: currentColor; }
+#albumPlay:active, .album-controls :is(button,a):active {
+  box-shadow: inset 0 2px 5px var(--film-shade);
+  transform: translateY(1px);
+}
+#albumPlay:focus-visible { outline: 2px solid var(--film-frame); outline-offset: 2px; }
+@media (prefers-reduced-motion:reduce) {
+  #albumPlay:active, .album-controls :is(button,a):active { transform: none; }
+}
