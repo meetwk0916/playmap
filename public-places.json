@@ -71,8 +71,16 @@
         "level": "medium",
         "reason": "还是挺费腿的，另外停车、打车、地铁距离乐园入口都有些距离，排队也是无法避免的，适当取舍"
       },
-      "visitedOn": "2026-09-12",
-      "photo": "assets/visits/disney-20260912.jpg"
+      "visits": [
+        {
+          "visitedOn": "2025-09-14",
+          "photo": "assets/visits/disney-20250914.jpg"
+        },
+        {
+          "visitedOn": "2026-09-12",
+          "photo": "assets/visits/disney-20260912.jpg"
+        }
+      ]
     },
     {
       "provider": "tencent",
@@ -156,8 +164,16 @@
       "category": "playground",
       "lat": 30.88495,
       "lng": 121.095761,
-      "visitedOn": "2026-09-27",
-      "photo": "assets/visits/legoland-20260927.jpg",
+      "visits": [
+        {
+          "visitedOn": "2026-04-12",
+          "photo": "assets/visits/legoland-20260412.jpg"
+        },
+        {
+          "visitedOn": "2026-09-27",
+          "photo": "assets/visits/legoland-20260927.jpg"
+        }
+      ],
       "score": 3.8
     },
     {
@@ -755,6 +771,36 @@
       "lng": 121.473894,
       "visitedOn": "2026-12-12",
       "photo": "assets/visits/youliti-20261212.jpg"
+    },
+    {
+      "provider": "tencent",
+      "poiId": "14102148180105522476",
+      "name": "上海海昌海洋公园",
+      "address": "上海市浦东新区南汇新城镇银飞路166号",
+      "category": "playground",
+      "lat": 30.912888,
+      "lng": 121.904995,
+      "visits": [
+        {
+          "visitedOn": "2026-12-26",
+          "photo": "assets/visits/haichang-20261226.jpg"
+        },
+        {
+          "visitedOn": "2026-12-27",
+          "photo": "assets/visits/haichang-20261227.jpg"
+        }
+      ]
+    },
+    {
+      "provider": "tencent",
+      "poiId": "1195868137249781032",
+      "name": "ROJO艺术文化空间",
+      "address": "上海市长宁区淮海西路570号",
+      "category": "other",
+      "lat": 31.198519,
+      "lng": 121.42482,
+      "visitedOn": "2026-12-20",
+      "photo": "assets/visits/rojo-20261220.jpg"
     }
   ]
 }
