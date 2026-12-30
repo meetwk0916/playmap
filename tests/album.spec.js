@@ -99,3 +99,27 @@ test('long names leave the date on a legible dark plate and controls reachable',
     await expect(page.locator('#play')).toHaveCSS('outline-style','solid');
   }
 });
+
+test('large album orders repeats and same-day visits, recovers a broken photo after reconnect',async ({page,context})=>{
+  const places=Array.from({length:120},(_,i)=>({...sample,poiId:String(i),name:'长地名'.repeat(20)+i,
+    photo:'assets/visits/sample-'+i+'.jpg'}));
+  places[0].visits=[{...places[0]},{visitedOn:'2025-02-01'}, {...sample,visitedOn:'2024-12-01'}];
+  places.push({...sample,poiId:'missing',photo:''});
+  await page.route('**/visits/sample-*.jpg',route=>route.fulfill({path:photo}));
+  await page.route('**/visits/sample-0.jpg',route=>route.abort(),{times:1});
+  await openAlbum(page,places);
+  const front=page.locator('.print:not([data-side])');
+  await expect(page.locator('#count')).toHaveText('01 / 121');
+  await expect(front.locator('time')).toHaveText('2024.12.01');
+  await page.locator('#next').click();
+  await expect(front).toContainText('重试');
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await expect(front).not.toContainText('重试');
+  await front.locator('img').evaluate(img=>img.decode());
+  await expect(page.locator('#count')).toHaveText('02 / 121');
+  for(let i=0;i<20;i++) await page.keyboard.press('ArrowRight');
+  await expect(front.locator('.place')).toHaveText(places[20].name);
+  await expect(front.locator('img')).toHaveAttribute('src',places[20].photo);
+  await front.locator('img').evaluate(img=>img.decode());
+});

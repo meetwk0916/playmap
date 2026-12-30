@@ -33,6 +33,7 @@ button {border:none;padding:0;background:transparent}
 .print[data-side="prev"] {transform:translate(-72%,5%) rotate(-16deg) scale(.84)}
 .print[data-side]:hover {translate:0 -5px}
 .photo {position:relative;display:block;aspect-ratio:3/4;width:100%;background:var(--ink)}
+.photo .notice {position:absolute;inset:0;display:grid;place-items:center;color:var(--paper);font-size:14px}
 .photo img {width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
 .photo::after {content:"";position:absolute;inset:0;box-shadow:inset 0 1px 4px var(--shade);pointer-events:none}
 .caption {flex:1;min-height:0;display:flex;justify-content:space-between;align-items:center;gap:3%;width:100%;padding-inline:1%}
@@ -99,19 +100,44 @@ function rememberFrame() {
 mapLink.addEventListener('click', rememberFrame);
 window.addEventListener('pagehide', () => { pause(); rememberFrame(); });
 let frames = [], current = 0, timer;
+function loadPhoto(card,src) {
+  const image = new Image();
+  const notice = document.createElement('span');
+  notice.className = 'notice';
+  notice.textContent = '加载中…';
+  image.alt = '';
+  image.draggable = false;
+  image.onload = () => notice.remove();
+  image.onerror = () => {
+    card.dataset.failed = '';
+    notice.textContent = '照片加载失败，点按重试';
+  };
+  delete card.dataset.failed;
+  card.querySelector('.photo').replaceChildren(image,notice);
+  image.src = src;
+}
+window.addEventListener('online', () => {
+  for (const card of stack.querySelectorAll('[data-failed]')) {
+    loadPhoto(card,card.querySelector('img').src);
+  }
+});
+
 function render(direction = 0) {
-  stack.replaceChildren();
+  const nearby = new Map(Array.from(stack.children,card => [Number(card.dataset.index),card]));
   const total = frames.length;
   const {place,visit} = frames[current];
-  mapLink.href = "index.html#" + new URLSearchParams({poi:place.poiId,date:visit.visitedOn});
+  mapLink.href = 'index.html#' + new URLSearchParams({poi:place.poiId,date:visit.visitedOn});
+  const cards = [];
   for (const offset of total > 2 ? [-1,1,0] : total === 2 ? [1,0] : [0]) {
-    const {place,visit,months} = frames[(current + offset + total) % total];
-    const card = byId('print').content.firstElementChild.cloneNode(true);
-    const image = new Image();
-    image.alt = '';
-    image.draggable = false;
-    image.src = visit.photo;
-    card.querySelector('.photo').append(image);
+    const index = (current + offset + total) % total;
+    const {place,visit,months} = frames[index];
+    const card = nearby.get(index) || byId('print').content.firstElementChild.cloneNode(true);
+    if (!nearby.has(index)) {
+      card.dataset.index = index;
+      loadPhoto(card,visit.photo);
+    }
+    card.getAnimations().forEach(animation => animation.cancel());
+    delete card.dataset.side;
     card.title = offset < 0 ? '上一张' : '下一张';
     card.querySelector('.place').textContent = place.name;
     card.querySelector('time').dateTime = visit.visitedOn;
@@ -120,14 +146,16 @@ function render(direction = 0) {
     if (offset) card.dataset.side = offset < 0 ? 'prev' : 'next';
     card.onclick = event => {
       if (swiped && event.detail) return;
+      if (card.hasAttribute('data-failed')) return loadPhoto(card,visit.photo);
       step(offset || 1);
       if (!event.detail) stack.lastElementChild.focus({preventScroll:true});
     };
-    stack.append(card);
+    cards.push(card);
     if (!offset && direction && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       card.animate([{transform:'translateX('+direction*28+'%) rotate('+direction*9+'deg) scale(.96)'},{transform:'rotate(-3deg)'}],{duration:390,easing:'cubic-bezier(.2,.75,.22,1)'});
     }
   }
+  stack.replaceChildren(...cards);
   byId('count').textContent = String(current+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
 }
 function pause() {
