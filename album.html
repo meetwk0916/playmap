@@ -90,10 +90,18 @@ nav a {border-radius:0;border-left:1px solid var(--light);padding-left:8px}
 'use strict';
 const byId = id => document.getElementById(id);
 const stack = byId('stack'), play = byId('play');
+const mapLink = document.querySelector('nav a');
+function rememberFrame() {
+  if (frames.length) history.replaceState({frame:mapLink.hash}, '');
+}
+mapLink.addEventListener('click', rememberFrame);
+window.addEventListener('pagehide', () => { pause(); rememberFrame(); });
 let frames = [], current = 0, timer;
 function render(direction = 0) {
   stack.replaceChildren();
   const total = frames.length;
+  const {place,visit} = frames[current];
+  mapLink.href = "index.html#" + new URLSearchParams({poi:place.poiId,date:visit.visitedOn});
   for (const offset of total > 2 ? [-1,1,0] : total === 2 ? [1,0] : [0]) {
     const {place,visit,months} = frames[(current + offset + total) % total];
     const card = byId('print').content.firstElementChild.cloneNode(true);
@@ -176,8 +184,13 @@ async function load() {
     }
     frames.sort((a,b)=>a.visit.visitedOn.localeCompare(b.visit.visitedOn));
     if (frames.length) {
+      const target = history.state?.frame || location.hash;
+      const params = new URLSearchParams(target.slice(1));
+      const index = frames.findIndex(({place,visit}) =>
+        place.poiId === params.get('poi') && visit.visitedOn === params.get('date'));
+      current = Math.max(0,index);
       render();
-      if (new URLSearchParams(location.search).get('play') === '1') togglePlayback();
+      if (!target && new URLSearchParams(location.search).get('play') === '1') togglePlayback();
     } else byId('message').textContent='还没有完整的到访照片';
   } catch {
     byId('message').textContent='相册暂时无法加载，请刷新重试';

@@ -23,7 +23,7 @@ test('album shows dated visits once, changes age, plays and links back to the ma
   await page.clock.runFor(3900);
   await expect(front.locator('time')).toHaveText('2026.09.12');
   await expect(page.getByRole('button',{name:'播放胶卷'})).toBeVisible();
-  await expect(page.getByRole('link',{name:'打开足迹地图'})).toHaveAttribute('href','index.html');
+  await expect(page.getByRole('link',{name:'打开足迹地图'})).toHaveAttribute('href','index.html#poi=test&date=2026-09-12');
 });
 
 test('album stays usable when the public file is unavailable', async ({page}) => {

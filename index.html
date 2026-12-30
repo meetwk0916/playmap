@@ -410,6 +410,9 @@ input, textarea, select { font-family: inherit; font-size: 16px; color: var(--te
 #drawerPlaces:has(+ #drawerDetail.open) { visibility: hidden; }
 main[inert] .more-controls, main[inert] .location-control { visibility: hidden; }
 .drawer-controls { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; }
+#albumReturn { display:grid; place-items:center; height:44px; white-space:nowrap; color:var(--text); font-size:14px; }
+#drawerDetail .drawer-controls { grid-template-columns:72px 1fr 72px; }
+#drawerDetail .drawer-close { justify-self:end; }
 .drawer-controls .grabber { grid-column:2; }
 .drawer-close { grid-column:3; width:44px; height:44px; border:1px solid var(--line); border-radius:50%; background:var(--surface-muted); color:var(--text); font-size:20px; line-height:1; }
 .drawer .grabber {
@@ -941,7 +944,7 @@ body:has(#filmstrip:not([hidden])) #map .tmap-scale-control { display:none; }
 </div>
 <!-- 抽屉：地点详情 -->
 <div class="drawer" id="drawerDetail" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true" inert>
-  <div class="drawer-controls"><div class="grabber" aria-hidden="true"></div><button class="drawer-close" type="button" aria-label="关闭地点详情">×</button></div>
+  <div class="drawer-controls"><a hidden id="albumReturn">返回胶卷</a><div class="grabber" aria-hidden="true"></div><button class="drawer-close" type="button" aria-label="关闭地点详情">×</button></div>
   <div id="detailContent"></div>
 </div>
 
@@ -1670,6 +1673,16 @@ function revealFrame(frame) {
   items.scrollTo({ left: next, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
+function showFrameVisit(place, visit) {
+  var frame = Array.from($('filmstripItems').children).find(item => item.dataset.placeId === place.id);
+  if (!frame) return;
+  var date = visit.visitedOn.replace(/-/g, '.');
+  frame.querySelector('time').dateTime = visit.visitedOn;
+  frame.querySelector('time').textContent = date;
+  frame.querySelector('img').src = visit.photo;
+  frame.setAttribute('aria-label', place.name + '，' + date + ' 到访，在地图上选中');
+}
+
 function syncFilmstripSelection() {
   var frames = $('filmstripItems').querySelectorAll('.film-frame');
   var current = -1;
@@ -1955,7 +1968,7 @@ var detailNavigation = (function () {
     refit(active);
   }
 
-  function open(placeId, { listButton, fromFilmstrip } = {}) {
+  function open(placeId, { listButton, fromFilmstrip, visitIndex = 0 } = {}) {
     var place = findPlace(placeId);
     if (!place) return;
     var listReturn = listButton ? { button: listButton, scrollTop: $('drawerPlaces').scrollTop } : null;
@@ -1963,6 +1976,10 @@ var detailNavigation = (function () {
     if (listReturn || fromFilmstrip) setSelectedPlace(place);
     renderDetail(place, neighbors(place), step);
     openDrawer('drawerDetail');
+    if (visitIndex) {
+      var track = $('detailContent').querySelector('.visit-track');
+      track.scrollLeft = visitIndex * track.clientWidth;
+    }
     session = { place: place, listReturn: listReturn, fromFilmstrip: fromFilmstrip };
     if (listReturn || fromFilmstrip) frameDetail(session);
   }
@@ -2114,11 +2131,13 @@ function bindVisitCarousel(place) {
     detail.querySelector('.visit-date').outerHTML = visitDateHtml(place.visits[index]);
     newer.setAttribute('aria-disabled', index === 0);
     older.setAttribute('aria-disabled', index === last);
+    showFrameVisit(place, place.visits[index]);
     position.textContent = (index + 1) + ' / ' + place.visits.length;
   });
 }
 
 function renderDetail(p, adjacent, step) {
+  if (p.visits.length > 1) showFrameVisit(p, p.visit);
   var cat = categoryOf(p.category);
   $('detailContent').innerHTML = '<div class="detail-head">' +
     '<div class="d-emoji cat-bg-' + cat.value + '" aria-hidden="true">' + cat.emoji + '</div>' +
@@ -2511,7 +2530,10 @@ function bindSearchEvents() {
    10. 事件绑定 & 启动
    ============================================================ */
 function bindEvents() {
-  $('albumPlay').onclick = () => location.assign('album.html?play=1');
+  $('albumPlay').onclick = function () {
+    history.replaceState({city:state.cityFilter, category:state.mapCatFilter}, '', location.pathname + location.search);
+    location.assign('album.html?play=1');
+  };
   window.addEventListener('resize', function () {
     detailNavigation.resize();
   });
@@ -2649,6 +2671,17 @@ function bindEvents() {
 
 }
 
+function openAlbumVisit() {
+  var params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has('poi') || localMaintenance) return;
+  var place = mapPlaces().find(p => p.poiId === params.get('poi'));
+  var index = place ? place.visits.findIndex(v => v.visitedOn === params.get('date')) : -1;
+  if (index < 0) return showToast('这次到访已不可用');
+  $('albumReturn').href = 'album.html' + location.hash;
+  $('albumReturn').hidden = false;
+  detailNavigation.open(place.id, { fromFilmstrip:true, visitIndex:index });
+}
+
 async function init() {
   loadState();
   $('dataAlert').hidden = !state.protectionMode;
@@ -2659,10 +2692,18 @@ async function init() {
   await loadPublicPlaces();
   $('albumPlay').hidden = localMaintenance || !mapPlaces().length;
   renderCityFilter();
+  var saved = history.state;
+  if (saved && mapPlaces().some(place => cityOf(place) === saved.city)) {
+    $('cityFilter').value = state.cityFilter = saved.city;
+  }
+  if (saved && isKnownCategory(saved.category)) state.mapCatFilter = saved.category;
   renderMapCatStrip();
   $('btnPlaceList').disabled = false;
   initMap();
-  if (!publicDataUnavailable) showFirstUsePrivacyNote();
+  if (!publicDataUnavailable) {
+    if (location.hash) openAlbumVisit();
+    else showFirstUsePrivacyNote();
+  }
 }
 
 if (document.readyState === 'loading') {

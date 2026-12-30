@@ -1975,7 +1975,7 @@ test('map opens the album playing all dated visits and the map link returns', as
   await page.clock.runFor(4000);
   await expect(date).toHaveText('2026.09.12');
   await page.getByRole('link', {name:'打开足迹地图'}).click();
-  await expect(page.getByRole('button', {name:'播放胶卷'})).toBeVisible();
+  await expect(page.locator('#detailTitle')).toHaveText(visit.name);
 });
 
 test('a single photo opens even when the map fails', async ({page}) => {
@@ -1992,4 +1992,43 @@ test('empty maps have no album playback button', async ({page}) => {
   await page.reload();
   await expect(page.locator('#btnPlaceList')).toBeEnabled();
   await expect(page.locator('#albumPlay')).toBeHidden();
+});
+
+test('album round trip selects the exact repeat visit even with another POI on the same date', async ({page}) => {
+  await serveVisits(page,[visit,{...visit,poiId:'a&b',name:'重游地点',
+    visits:[visit,{...visit,visitedOn:'2026-10-01'}]}]);
+  await page.goto('/album.html');
+  await page.locator('#next').click();
+  await page.getByRole('link',{name:'打开足迹地图'}).click();
+  await expect(page.locator('#detailTitle')).toHaveText('重游地点');
+  await expect(page.locator('.visit-date time')).toHaveText('2026.09.12');
+  await expect(page.locator('.visit-controls output')).toHaveText('2 / 2');
+  await expect(page.locator('.film-frame[aria-current=true] time')).toHaveText('2026.09.12');
+  await page.goBack();
+  await expect(page.locator('#count')).toHaveText('02 / 03');
+  await page.goForward();
+  await page.getByRole('link',{name:'返回胶卷'}).click();
+  await expect(page.locator('#count')).toHaveText('02 / 03');
+  await expect(page.locator('#play')).toHaveAccessibleName('播放胶卷');
+});
+
+test('album preserves original city and category and tolerates missing visit or map SDK', async ({page}) => {
+  await serveVisits(page,[{...visit,address:'上海市',visitedOn:'2026-10-01'},
+    {...visit,address:'杭州市',poiId:'other',name:'外地',category:'museum'}]);
+  await page.goto('/');
+  await page.locator('#cityFilter').selectOption('上海市');
+  await page.locator('#mapCatStrip [data-cat=park]').click();
+  await page.locator('#albumPlay').click();
+  await expect(page.locator('#count')).toHaveText('01 / 02');
+  await page.route('**/map.qq.com/api/gljs**',route=>route.abort());
+  await page.locator('nav a').click();
+  await expect(page.locator('#detailTitle')).toHaveText('外地');
+  await page.goBack();
+  await expect(page.locator('#play')).toHaveAccessibleName('播放胶卷');
+  await page.goBack();
+  await expect(page.locator('#cityFilter')).toHaveValue('上海市');
+  await expect(page.locator('#mapCatStrip [data-cat=park]')).toHaveAttribute('aria-pressed','true');
+  await page.goto('/index.html#poi=other&date=2025-12-01');
+  await expect(page.locator('#toast')).toContainText('这次到访已不可用');
+  await expect(page.locator('#drawerDetail')).toHaveAttribute('aria-hidden','true');
 });
