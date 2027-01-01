@@ -1,9 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { readFile } = require('node:fs/promises');
-const publicData = require('../public-places.json');
-// 维护页只处理旧单条记录。夹具固定为旧格式，公开数据改用 visits 也不会让整套测试失效。
-const legacyData = JSON.parse(JSON.stringify(publicData));
-delete legacyData.places[0].visits;
+// 维护页只处理旧单条记录；夹具是冻结的旧格式快照，不随公开数据变化。
+const legacyData = JSON.parse(JSON.stringify(require('./fixtures/legacy-public-places.json')));
 const draftKey = 'playmap_maintainer_draft_v1';
 
 // 没显式 mock 的用例也读旧格式夹具；用例内后注册的 route 会覆盖它。
