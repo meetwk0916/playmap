@@ -4,15 +4,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="按日期翻看 11 的童年照片与到访足迹。">
 <title>11 的童年胶卷</title>
+<link rel="stylesheet" href="assets/film.css">
 <style>
 /* Hallmark · shape: app screen · genre: editorial · theme: custom · posture: committed · nav: album controls · footer: none · hero: scattered instant prints · signature: the date on each print */
 /* pre-emit critique: P5 H5 E4 S5 R5 V4 */
 :root {
-  --oak:#c99560; --ink:#271e16; --paper:#fffef6; --edge:#dfd9c7; --red:#9d3522;
+  --oak:#c99560; --ink:#271e16; --paper:var(--film-frame); --edge:#dfd9c7; --red:#9d3522;
   --grain:url(assets/paper-grain.svg); --light:rgba(255,255,255,.25); --shade:rgba(46,23,4,.34);
   --face:"Songti SC","STSong",serif; --label:"PingFang SC",system-ui,sans-serif;
   --date:"SFMono-Regular",Menlo,monospace; --pen:"Kaiti SC",KaiTi,var(--face);
-  --w:min(36vw,44svh,460px); --metal:#c9c2b7; --dark:#191a18; --amber:#ffdb97;
+  --w:min(36vw,44svh,460px); --amber:#ffdb97;
 }
 * {box-sizing:border-box}
 html,body {margin:0;overflow-x:clip}
@@ -32,21 +33,23 @@ button {border:none;padding:0;background:transparent}
 .print[data-side="prev"] {transform:translate(-72%,5%) rotate(-16deg) scale(.84)}
 .print[data-side]:hover {translate:0 -5px}
 .photo {position:relative;display:block;aspect-ratio:3/4;width:100%;background:var(--ink)}
+.photo .notice {position:absolute;inset:0;display:grid;place-items:center;color:var(--paper);font-size:14px}
 .photo img {width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
-.photo::after {content:"";position:absolute;inset:0;box-shadow:inset 0 1px 4px var(--shade);background:linear-gradient(122deg,var(--light),transparent 36%)}
+.photo::after {content:"";position:absolute;inset:0;box-shadow:inset 0 1px 4px var(--shade);pointer-events:none}
 .caption {flex:1;min-height:0;display:flex;justify-content:space-between;align-items:center;gap:3%;width:100%;padding-inline:1%}
 .place {font:600 max(12px,5.4cqw)/1.23 var(--pen);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-time {display:block;font:max(11px,3.5cqw) var(--date);margin-top:1cqw}
+.print time {display:block;font-size:max(11px,3.5cqw);margin-top:1cqw}
+.caption > :first-child {min-width:0}
 .age {flex:none;border:1px solid;border-radius:3px;outline:1px solid;outline-offset:2px;padding:1.5% 2%;color:var(--red);font:600 max(11px,3.6cqw) var(--face);transform:rotate(5deg)}
 nav {position:absolute;bottom:max(4%,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;padding:8px;border-radius:36px;color:var(--paper);
-  background:var(--grain),linear-gradient(var(--ink),var(--dark));box-shadow:inset 0 1px var(--metal),0 2px 2px var(--dark),2px 7px 13px var(--shade)}
+  isolation:isolate}
 nav button,nav a {height:44px;min-width:44px;display:grid;place-items:center;border-radius:50%}
 nav svg {width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 nav :focus-visible {outline-color:var(--amber);outline-offset:0}
 nav button:disabled {opacity:.45;cursor:default}
-nav button:active,nav a:active {transform:scale(.95)}
+
 nav button:hover,nav a:hover {background-color:var(--light)}
-#play {background:linear-gradient(145deg,var(--paper),var(--metal));color:var(--ink);box-shadow:inset 0 0 0 2px var(--paper),0 2px 4px var(--dark)}
+
 #play svg {fill:currentColor;stroke:none}
 #count {font:14px var(--date);color:var(--amber);min-width:68px;text-align:center}
 nav a {border-radius:0;border-left:1px solid var(--light);padding-left:8px}
@@ -61,8 +64,8 @@ nav a {border-radius:0;border-left:1px solid var(--light);padding-left:8px}
   nav {bottom:max(6%,env(safe-area-inset-bottom));right:5%;gap:0;padding:4px 8px}
 }
 @media (max-height:539px) {
-  main {min-height:330px} :root {--w:43svh} #stack {margin-bottom:52px} h1 {font-size:18px}
-  nav {bottom:10px;padding-block:2px}
+  main {min-height:320px} :root {--w:43svh} #stack {margin-bottom:52px} h1 {font-size:18px}
+  nav {bottom:max(10px,env(safe-area-inset-bottom));padding-block:2px}
 }
 @media (prefers-reduced-motion:reduce) {.print[data-side] {transition:none}}
 </style>
@@ -70,7 +73,7 @@ nav a {border-radius:0;border-left:1px solid var(--light);padding-left:8px}
   <h1><svg viewBox="0 0 54 30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12L12 5 8 24M16 11L24 4 20 23M2 28Q14 24 26 25M38 23C18 8 37 4 39 13 48 -2 58 10 38 23Z"/></svg><span aria-label="11 的童年胶卷">童年胶卷</span></h1>
   <section id="stack" aria-label="到访照片"></section>
   <p id="message" hidden role="status"></p>
-  <nav aria-label="相册">
+  <nav class="album-controls" aria-label="相册">
     <button id="prev" aria-label="上一张"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="play" aria-label="播放胶卷"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4L20 12 7 20Z"/></svg></button>
     <button id="next" aria-label="下一张"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -90,18 +93,51 @@ nav a {border-radius:0;border-left:1px solid var(--light);padding-left:8px}
 'use strict';
 const byId = id => document.getElementById(id);
 const stack = byId('stack'), play = byId('play');
+const mapLink = document.querySelector('nav a');
+function rememberFrame() {
+  if (frames.length) history.replaceState({frame:mapLink.hash}, '');
+}
+mapLink.addEventListener('click', rememberFrame);
+window.addEventListener('pagehide', () => { pause(); rememberFrame(); });
 let frames = [], current = 0, timer;
+function loadPhoto(card,src) {
+  const image = new Image();
+  const notice = document.createElement('span');
+  notice.className = 'notice';
+  notice.textContent = '加载中…';
+  image.alt = '';
+  image.draggable = false;
+  image.onload = () => notice.remove();
+  image.onerror = () => {
+    card.dataset.failed = '';
+    notice.textContent = '照片加载失败，点按重试';
+  };
+  delete card.dataset.failed;
+  card.querySelector('.photo').replaceChildren(image,notice);
+  image.src = src;
+}
+window.addEventListener('online', () => {
+  for (const card of stack.querySelectorAll('[data-failed]')) {
+    loadPhoto(card,frames[card.dataset.index].visit.photo);
+  }
+});
+
 function render(direction = 0) {
-  stack.replaceChildren();
+  const nearby = new Map(Array.from(stack.children,card => [Number(card.dataset.index),card]));
   const total = frames.length;
+  const {place,visit} = frames[current];
+  mapLink.href = 'index.html#' + new URLSearchParams({poi:place.poiId,date:visit.visitedOn});
+  const cards = [];
   for (const offset of total > 2 ? [-1,1,0] : total === 2 ? [1,0] : [0]) {
-    const {place,visit,months} = frames[(current + offset + total) % total];
-    const card = byId('print').content.firstElementChild.cloneNode(true);
-    const image = new Image();
-    image.alt = '';
-    image.draggable = false;
-    image.src = visit.photo;
-    card.querySelector('.photo').append(image);
+    const index = (current + offset + total) % total;
+    const {place,visit,months} = frames[index];
+    const card = nearby.get(index) || byId('print').content.firstElementChild.cloneNode(true);
+    if (!nearby.has(index)) {
+      card.dataset.index = index;
+      loadPhoto(card,visit.photo);
+    }
+    card.getAnimations().forEach(animation => animation.cancel());
+    delete card.dataset.side;
     card.title = offset < 0 ? '上一张' : '下一张';
     card.querySelector('.place').textContent = place.name;
     card.querySelector('time').dateTime = visit.visitedOn;
@@ -110,14 +146,17 @@ function render(direction = 0) {
     if (offset) card.dataset.side = offset < 0 ? 'prev' : 'next';
     card.onclick = event => {
       if (swiped && event.detail) return;
+      if (card.hasAttribute('data-failed')) return loadPhoto(card,visit.photo);
       step(offset || 1);
-      if (!event.detail) stack.lastElementChild.focus({preventScroll:true});
     };
-    stack.append(card);
+    cards.push(card);
     if (!offset && direction && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       card.animate([{transform:'translateX('+direction*28+'%) rotate('+direction*9+'deg) scale(.96)'},{transform:'rotate(-3deg)'}],{duration:390,easing:'cubic-bezier(.2,.75,.22,1)'});
     }
   }
+  const focused = stack.contains(document.activeElement);
+  stack.replaceChildren(...cards);
+  if (focused) stack.lastElementChild.focus({preventScroll:true});
   byId('count').textContent = String(current+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
 }
 function pause() {
@@ -151,15 +190,42 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden) pause()});
 stack.addEventListener('mouseenter',pause);
 stack.addEventListener('focusin',pause);
-let start, swiped = false;
-stack.onpointerdown = e=>{start=e.clientX;swiped=false};
-stack.onpointerup = e=>{
-  if (start == null) return;
-  const distance = e.clientX-start;
-  start = null;
-  if (Math.abs(distance)>35) {swiped=true;step(Math.sign(-distance))}
+let drag = null, swiped = false;
+stack.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0 || drag) return;
+  swiped = false;
+  const button = event.target.closest('.print');
+  if (!button || frames.length < 2) return;
+  pause();
+  button.setPointerCapture(event.pointerId);
+  const card = stack.lastElementChild;
+  card.getAnimations().forEach(animation => animation.cancel());
+  drag = {id:event.pointerId, start:event.clientX, card};
 };
-stack.onpointercancel = ()=>{start=null};
+stack.onpointermove = event => {
+  if (event.pointerId !== drag?.id) return;
+  const distance = event.clientX - drag.start;
+  if (Math.abs(distance) > 6) swiped = true;
+  if (swiped) drag.card.style.translate = distance + 'px';
+};
+function finishDrag(event) {
+  if (!drag || (event.pointerId != null && drag.id !== event.pointerId)) return;
+  const {card,start} = drag;
+  drag = null;
+  const released = event.type === 'pointerup';
+  const distance = event.clientX - start;
+  const from = card.style.translate;
+  card.style.translate = '';
+  if (released && Math.abs(distance) > 35) {
+    swiped = true;
+    step(Math.sign(-distance));
+  } else if (from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    card.animate([{translate:from},{translate:'0px'}],{duration:180,easing:'ease-out'});
+  }
+}
+stack.onpointerup = stack.onpointercancel = stack.onlostpointercapture = finishDrag;
+window.addEventListener('resize',finishDrag);
+window.addEventListener('blur',finishDrag);
 async function load() {
   try {
     const response = await fetch('public-places.json',{signal:AbortSignal.timeout(5000)});
@@ -176,8 +242,13 @@ async function load() {
     }
     frames.sort((a,b)=>a.visit.visitedOn.localeCompare(b.visit.visitedOn));
     if (frames.length) {
+      const target = history.state?.frame || location.hash;
+      const params = new URLSearchParams(target.slice(1));
+      const index = frames.findIndex(({place,visit}) =>
+        place.poiId === params.get('poi') && visit.visitedOn === params.get('date'));
+      current = Math.max(0,index);
       render();
-      if (new URLSearchParams(location.search).get('play') === '1') togglePlayback();
+      if (!target && new URLSearchParams(location.search).get('play') === '1') togglePlayback();
     } else byId('message').textContent='还没有完整的到访照片';
   } catch {
     byId('message').textContent='相册暂时无法加载，请刷新重试';
