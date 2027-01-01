@@ -716,7 +716,6 @@ body:has(#mapFallback[hidden]) #drawerDetail { --detail-map-peek:220px; }
 #filmstripItems::-webkit-scrollbar-track { background:var(--film-base); border-radius:2px; }
 #filmstripItems::-webkit-scrollbar-thumb { background:var(--brand-sun); border-radius:2px; }
 .film-frame { --photo-h:68px; position:relative; display:flex; flex-direction:column; justify-content:flex-start; flex:0 0 116px; min-width:44px; padding:0; border:0; border-radius:5px; background:transparent; color:var(--film-frame); text-align:left; overflow:hidden; scroll-snap-align:start; transition:transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
-.film-photo { display:block; flex:none; width:100%; color:inherit; text-decoration:none; }
 .film-frame img { display:block; flex:none; width:100%; height:var(--photo-h); object-fit:cover; border:3px solid var(--film-frame); border-radius:3px; box-shadow:1px 2px 3px var(--film-shade); background:var(--ink-soft); transition:border-color var(--dur-fast) var(--ease-out); }
 #detailContent .btn-nav { flex:0 0 48px; padding:0; border:1px solid var(--line); background:var(--sun-soft); color:var(--text); font-size:20px; }
 #btnNextPlacePrimary { background:var(--action); color:var(--card); font-weight:800; box-shadow:var(--shadow-button); }
@@ -725,7 +724,7 @@ body:has(#mapFallback[hidden]) #drawerDetail { --detail-map-peek:220px; }
 .film-number { position:absolute; top:5px; left:5px; padding:1px 5px; border-radius:3px; background:var(--film-base-deep); color:var(--brand-sun); font-family:var(--font-code); font-size:9px; font-weight:700; font-style:normal; line-height:13px; letter-spacing:.08em; }
 /* 日期压印：老相机右下角那行橙色数字，压在照片内，永远盖不到下排齿孔 */
 .film-frame time { position:absolute; bottom:auto; top:calc(var(--photo-h) - 21px); right:5px; }
-.film-name { border:0; background:transparent; color:inherit; text-align:left; width:100%; min-height:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; padding:4px 3px 0; font-size:12px; line-height:14px; font-weight:600; overflow:hidden; }
+.film-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; padding:4px 3px 0; font-size:12px; line-height:14px; font-weight:600; overflow:hidden; }
 @media (hover:hover) {
   .film-frame:hover img { border-color:var(--brand-sun); }
   .map-cat-strip .chip:not(.active):hover { border-color:var(--ink); }
@@ -736,7 +735,7 @@ body:has(#mapFallback[hidden]) #drawerDetail { --detail-map-peek:220px; }
 .film-frame.is-current .film-name { color:var(--brand-sun); }
 .film-frame.is-current .film-number { background:var(--selection); color:var(--white); }
 
-.film-frame :focus-visible { outline:3px solid var(--brand-sun); outline-offset:-3px; }
+.film-frame:focus-visible { outline:3px solid var(--brand-sun); outline-offset:-3px; }
 #filmstrip[hidden] { display:none; }
 /* 极短视口（横屏手机）留给地图的高度不足半个胶卷，退回「足迹」入口 + 城市分组列表。 */
 @media (max-height:519px) { #filmstrip { display:none; } }
@@ -1659,8 +1658,7 @@ function setFilmTabStop(index) {
   if (!frames.length) return;
   filmTabIndex = Math.max(0, Math.min(index, frames.length - 1));
   Array.prototype.forEach.call(frames, function (frame, i) {
-    frame.querySelector('.film-photo').tabIndex = i === filmTabIndex ? 0 : -1;
-    frame.querySelector('.film-name').tabIndex = i === filmTabIndex ? 0 : -1;
+    frame.tabIndex = i === filmTabIndex ? 0 : -1;
   });
 }
 
@@ -1672,10 +1670,6 @@ function revealFrame(frame) {
   items.scrollTo({ left: next, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
-function albumUrl(place, visit) {
-  return 'album.html#' + new URLSearchParams({poi:place.poiId, date:visit.visitedOn});
-}
-
 function showFrameVisit(place, visit, frame) {
   if (!frame) frame = Array.from($('filmstripItems').children).find(item => item.dataset.placeId === place.id);
   if (!frame) return;
@@ -1683,9 +1677,7 @@ function showFrameVisit(place, visit, frame) {
   frame.querySelector('time').dateTime = visit.visitedOn;
   frame.querySelector('time').textContent = date;
   frame.querySelector('img').src = visit.photo;
-  var link = frame.querySelector('.film-photo');
-  link.href = albumUrl(place, visit);
-  link.setAttribute('aria-label', '打开拍立得，' + place.name + '，' + date);
+  frame.setAttribute('aria-label', place.name + '，' + date + ' 到访，打开地点详情');
 }
 
 function syncFilmstripSelection() {
@@ -1711,10 +1703,10 @@ function renderFilmstrip() {
   if (signature !== filmSignature) {
     filmSignature = signature;
     $('filmstripItems').innerHTML = places.map(function (place, index) {
-      return '<div class="film-frame" data-place-id="' + escapeHtml(place.id) + '">' +
-        '<a class="film-photo" draggable="false"><img alt="" draggable="false" loading="lazy" decoding="async">' +
+      return '<button class="film-frame" type="button" data-place-id="' + escapeHtml(place.id) + '">' +
+        '<img alt="" loading="lazy" decoding="async">' +
         '<em class="film-number" aria-hidden="true">' + String(index + 1).padStart(2, '0') + '</em>' +
-        '<time></time></a><button type="button" class="film-name">' + escapeHtml(place.name) + '</button></div>';
+        '<time></time><span class="film-name">' + escapeHtml(place.name) + '</span></button>';
     }).join('');
     places.forEach((place, index) => showFrameVisit(place, place.visit, $('filmstripItems').children[index]));
     filmTabIndex = 0;
@@ -1852,7 +1844,7 @@ function focusSelectedFrame() {
   });
   if (index < 0 || !frames[index].getClientRects().length) return false;
   setFilmTabStop(index);
-  frames[index].querySelector('.film-photo').focus({ preventScroll: true });
+  frames[index].focus({ preventScroll: true });
   revealFrame(frames[index]);
   return true;
 }
@@ -2077,6 +2069,10 @@ function openPoiPreview(poi) {
     '<button class="btn-ghost" id="btnChoosePoi">选择类别并填写到访记录</button>';
   openDrawer('drawerDetail');
   $('btnChoosePoi').addEventListener('click', function () { openAddForm(poi); });
+}
+
+function albumUrl(place, visit) {
+  return 'album.html#' + new URLSearchParams({poi:place.poiId, date:visit.visitedOn});
 }
 
 function visitHtml(place, visit, hidden) {
@@ -2622,12 +2618,12 @@ function bindEvents() {
     fitPlaces(placesForActiveCategory());
   });
 
-  // 足迹胶卷：点照片打开对应拍立得，点地名看详情，方向键逐格移动。
+  // 足迹胶卷：点选画格即选中地图地点，方向键逐格移动，单一 Tab 落点。
   $('filmstripItems').addEventListener('click', function (evt) {
     var frame = evt.target.closest('.film-frame');
     if (!frame) return;
-    if (evt.target.closest('.film-photo')) return rememberFilters();
-    if (evt.target.closest('.film-name')) detailNavigation.open(frame.dataset.placeId, { fromFilmstrip:true });
+    var placeId = frame.getAttribute('data-place-id');
+    detailNavigation.open(placeId, { fromFilmstrip: true });
   });
   $('filmstripItems').addEventListener('focusin', function (evt) {
     var frame = evt.target.closest('.film-frame');
@@ -2647,7 +2643,7 @@ function bindEvents() {
     if (!next) return;
     evt.preventDefault();
     setFilmTabStop(frames.indexOf(next));
-    next.querySelector(evt.target.closest('.film-name') ? '.film-name' : '.film-photo').focus({ preventScroll: true });
+    next.focus({ preventScroll: true });
     revealFrame(next);
   });
 

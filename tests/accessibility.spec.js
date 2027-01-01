@@ -207,7 +207,7 @@ test('initial all-city framing, complete counts and adjacent filtered places agr
   await page.locator('#btnPlaceList').click();
   await expect(page.locator('#placeListTitle')).toHaveText('2 处 · 3 次');
   await page.keyboard.press('Escape');
-  await filmFrames(page).first().locator('.film-name').click();
+  await filmFrames(page).first().click();
   await expect(page.locator('#btnPreviousPlace')).toBeDisabled();
   await expect(page.locator('#btnNextPlacePrimary')).toBeEnabled();
   await page.locator('#btnNextPlacePrimary').click();
@@ -219,7 +219,7 @@ test('initial all-city framing, complete counts and adjacent filtered places agr
   await expect(page.locator('#btnNextPlacePrimary')).toBeFocused();
   await expect(page.locator('#detailContent').getByRole('button', {name:'下一个地点 →', exact:true})).toHaveCount(1);
   await page.keyboard.press('Escape');
-  await expect(selectedFrame(page).locator('.film-photo')).toBeFocused();
+  await expect(selectedFrame(page)).toBeFocused();
   await expect(page.locator('#btnVisitPhoto')).toHaveCount(0);
 });
 
@@ -238,7 +238,7 @@ test('detail stepping retains the pressed control until its boundary', async ({p
     {...visit, poiId:'middle', visitedOn:'2026-08-01'},
     {...visit, poiId:'last', visitedOn:'2026-07-01'}]);
   await page.reload();
-  await filmFrames(page).first().locator('.film-name').click();
+  await filmFrames(page).first().click();
   await page.locator('#btnNextPlacePrimary').click();
   await expect(page.locator('#btnNextPlacePrimary')).toBeFocused();
   await page.locator('#btnNextPlacePrimary').click();
@@ -279,7 +279,7 @@ for (const height of [844, 480]) {
 
 test('closing a filmstrip detail after resizing to a short viewport uses the Footprints fallback', async ({page}) => {
   await page.setViewportSize({width:390, height:844});
-  await filmFrames(page).first().locator('.film-name').click();
+  await filmFrames(page).first().click();
   await page.setViewportSize({width:390, height:480});
   await expect(page.locator('#filmstrip')).toBeHidden();
   await page.keyboard.press('Escape');
@@ -291,7 +291,7 @@ test('scrollable multi-visit details clip their paint to the drawer, not the map
   await serveVisits(page, [{...visit, visits:[
     {visitedOn:'2026-09-12', photo:visit.photo}, {visitedOn:'2025-05-01', photo:visit.photo}]}]);
   await page.reload();
-  await filmFrames(page).first().locator('.film-name').click();
+  await filmFrames(page).first().click();
   const detail = page.locator('#drawerDetail');
   await expect(detail).toHaveCSS('clip-path', 'inset(0px round 24px 24px 0px 0px)');
   const pin = await page.locator('[data-map-pin="public:visit-1"]').boundingBox();
@@ -516,7 +516,7 @@ test('one map click after stepping from footprint details returns to the current
   await expect(page.locator('#drawerPlaces')).not.toHaveClass(/open/);
   await expect(page.locator('[data-map-pin="public:next"]')).toHaveCSS('width', '60px');
   await expect(page.locator('[data-map-pin="public:visit-1"]')).toHaveCSS('width', '44px');
-  await expect(selectedFrame(page).locator('.film-photo')).toBeFocused();
+  await expect(selectedFrame(page)).toBeFocused();
   await expect(page.locator('main')).not.toHaveAttribute('inert');
 });
 
@@ -836,7 +836,7 @@ for (const width of [320, 375, 414, 768]) {
     await expect(page.locator('#placeList h3')).toHaveText(['上海市2处']);
     await expect(page.locator('#placeList button strong')).toHaveText(['上海古镇', '上海园林']);
     await page.keyboard.press('Escape');
-    await filmFrames(page).first().locator('.film-name').click();
+    await filmFrames(page).first().click();
     const repeatDetail = page.getByRole('dialog', { name: '上海古镇', exact: true });
     await expect(repeatDetail.locator('.d-cat-tag')).toHaveText('⛰️景区景点');
     await repeatDetail.getByRole('button', { name: '较早一次' }).click();
@@ -927,7 +927,7 @@ test.describe('touch details on short screens', () => {
         { ...visit, poiId: 'single', name: '另一座公园', visitedOn: '2026-05-21' }
       ]);
       await page.reload();
-      if (height >= 520) await filmFrames(page).first().locator('.film-name').tap();
+      if (height >= 520) await filmFrames(page).first().tap();
       else {
         await page.getByRole('button', { name: /^足迹，当前/ }).tap();
         await page.getByRole('button', { name: '重游公园', exact: true }).tap();
@@ -1045,10 +1045,10 @@ test('a repeat place opens its latest complete visit and can browse earlier visi
   await page.keyboard.press('Escape');
   await expect(row).toBeFocused();
   await page.keyboard.press('Escape');
-  await selectedFrame(page).locator('.film-name').click();
+  await selectedFrame(page).click();
   await expect(controls).toHaveText(/1 \/ 2/);
   await page.keyboard.press('Escape');
-  await expect(selectedFrame(page).locator('.film-photo')).toBeFocused();
+  await expect(selectedFrame(page)).toBeFocused();
 });
 
 test.describe('touch visit history', () => {
@@ -1109,7 +1109,7 @@ test.describe('touch visit history', () => {
   });
 });
 
-test('filmstrip keeps one active frame, moves with arrow keys and opens details by name', async ({ page }) => {
+test('filmstrip keeps one tab stop, moves with arrow keys and opens the visit photo', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await serveVisits(page, [
     { ...visit, poiId: 'a', name: '第一公园', visitedOn: '2026-09-12', address: '上海市黄浦区' },
@@ -1118,11 +1118,11 @@ test('filmstrip keeps one active frame, moves with arrow keys and opens details 
   ]);
   await page.reload();
   await expect(filmFrames(page)).toHaveCount(3);
-  await expect(page.locator('#filmstrip .film-frame .film-name[tabindex="0"]')).toHaveCount(1);
+  await expect(page.locator('#filmstrip .film-frame[tabindex="0"]')).toHaveCount(1);
 
-  await filmFrames(page).first().locator('.film-name').focus();
+  await filmFrames(page).first().focus();
   await page.keyboard.press('ArrowRight');
-  await expect(filmFrames(page).nth(1).locator('.film-name')).toBeFocused();
+  await expect(filmFrames(page).nth(1)).toBeFocused();
   await expect(selectedFrame(page)).toHaveCount(0);
   await page.keyboard.press('Enter');
   await expect(selectedFrame(page)).toHaveText(/第二公园/);
@@ -1131,11 +1131,11 @@ test('filmstrip keeps one active frame, moves with arrow keys and opens details 
   await page.keyboard.press('Escape');
 
   await page.keyboard.press('End');
-  await expect(filmFrames(page).last().locator('.film-photo')).toBeFocused();
+  await expect(filmFrames(page).last()).toBeFocused();
   await page.keyboard.press('Home');
-  await expect(filmFrames(page).first().locator('.film-photo')).toBeFocused();
+  await expect(filmFrames(page).first()).toBeFocused();
 
-  await filmFrames(page).nth(1).locator('.film-name').click();
+  await filmFrames(page).nth(1).click();
   const sourceDetail = page.getByRole('dialog', { name:'第二公园', exact:true });
   await sourceDetail.getByRole('button', { name:'下一个地点 →', exact:true }).focus();
   const focusProbe = await sourceDetail.evaluateHandle(dialog => {
@@ -1160,8 +1160,8 @@ test('filmstrip keeps one active frame, moves with arrow keys and opens details 
   await expect(detail).toBeVisible();
   await detail.getByRole('button', { name:'关闭地点详情', exact:true }).click();
   await expect(selectedFrame(page)).toHaveText(/第三公园/);
-  await expect(selectedFrame(page).locator('.film-photo')).toBeFocused();
-  await expect(page.locator('#filmstrip .film-frame .film-name[tabindex="0"]')).toHaveCount(1);
+  await expect(selectedFrame(page)).toBeFocused();
+  await expect(page.locator('#filmstrip .film-frame[tabindex="0"]')).toHaveCount(1);
 });
 
 for (const [label, prepare] of [
@@ -1256,7 +1256,7 @@ test('detail print hugs the photo, keeps the date imprint decorative and the nex
   await page.setViewportSize({ width: 390, height: 844 });
   await serveVisits(page, [visit, { ...visit, poiId: 'second', name: '第二公园', visitedOn: '2026-05-01' }]);
   await page.reload();
-  await filmFrames(page).first().locator('.film-name').click();
+  await filmFrames(page).first().click();
   const detail = page.locator('#drawerDetail');
   const photo = detail.locator('.visit-photo');
   await expect.poll(() => photo.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
@@ -1545,7 +1545,7 @@ test('blocked navigation preserves the detail with retry and direct map link', a
 
 test('detail focus is trapped and Escape returns to the same film frame', async ({ page }) => {
   await page.locator('[data-map-pin="public:visit-1"]').click();
-  await selectedFrame(page).locator('.film-name').click();
+  await selectedFrame(page).click();
   const nav = page.getByRole('button', { name: '导航去这里', exact: true });
   const close = page.getByRole('button', { name: '关闭地点详情', exact: true });
   await expect(close).toBeFocused();
@@ -1556,7 +1556,7 @@ test('detail focus is trapped and Escape returns to the same film frame', async 
   await page.keyboard.press('Tab'); await expect(nav).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('#drawerDetail')).not.toHaveClass(/open/);
-  await expect(selectedFrame(page).locator('.film-photo')).toBeFocused();
+  await expect(selectedFrame(page)).toBeFocused();
 });
 
 for (const width of [320, 375, 768, 1440]) {
@@ -1816,16 +1816,16 @@ test('map selection highlights a film frame and details return to the same selec
   await expect(selectedFrame(page)).toBeVisible();
   await expect(selectedFrame(page)).toContainText(visit.name);
   await expect(page.locator('#drawerDetail')).not.toHaveClass(/open/);
-  await selectedFrame(page).locator('.film-name').click();
+  await selectedFrame(page).click();
   await expect(page.locator('#drawerDetail')).toHaveClass(/open/);
   await page.keyboard.press('Escape');
   // 关闭详情回到同一画格（而非片头按钮），键盘才能接着用方向键换地点。
-  await expect(selectedFrame(page).locator('.film-photo')).toBeFocused();
-  await selectedFrame(page).locator('.film-name').click();
+  await expect(selectedFrame(page)).toBeFocused();
+  await selectedFrame(page).click();
   await page.locator('#mask').click({ position:{ x:8, y:8 } });
   await expect(page.locator('#drawerDetail')).not.toHaveClass(/open/);
   await expect(selectedFrame(page)).toBeVisible();
-  await expect(selectedFrame(page).locator('.film-photo')).toBeFocused();
+  await expect(selectedFrame(page)).toBeFocused();
   await page.waitForTimeout(450);
   await page.evaluate(() => window.__mapEvents.click());
   await expect(selectedFrame(page)).toHaveCount(0);
@@ -1934,7 +1934,7 @@ test(`map timeout clears selection before fallback details and retry (photo ${vi
   await page.reload();
   await page.locator('[data-map-pin="public:visit-1"]').click();
   await expect(selectedFrame(page)).toContainText(visit.name);
-  await selectedFrame(page).locator(viewingPhoto ? '.film-name' : '.film-photo').focus();
+  await selectedFrame(page).focus();
   if (viewingPhoto) await page.keyboard.press('Enter');
   await page.clock.runFor(8001);
   await expect(page.locator('#mapFallback')).toBeVisible();
@@ -2042,7 +2042,7 @@ test('leaving album detail restores the latest film frame and clears the return 
   await expect(frame.locator('img')).toHaveAttribute('src',olderVisit.photo);
   await page.getByRole('button',{name:'关闭地点详情'}).click();
   await expect(frame.locator('img')).toHaveAttribute('src',newerVisit.photo);
-  await frame.locator('.film-name').click();
+  await frame.click();
   await expect(page.locator('#albumReturn')).toBeHidden();
   await page.goto('/');
   await page.goto('/index.html#poi=visit-1&date='+olderVisit.visitedOn);
@@ -2051,25 +2051,30 @@ test('leaving album detail restores the latest film frame and clears the return 
   await expect(frame.locator('img')).toHaveAttribute('src',newerVisit.photo);
 });
 
-test('map photos open the exact paused print from the strip and from an earlier visit', async ({page})=>{
+test('map thumbnail opens place details before the displayed visit photo opens its paused print', async ({page})=>{
   await serveVisits(page,[{...visit,poiId:'same-date',name:'同日另一处',address:'杭州市'},
     {...repeatPlace,poiId:'repeat&park'}]);
   await page.reload();
   await page.locator('#cityFilter').selectOption('上海市');
-  await filmFrames(page).first().locator('img').click();
   const front=page.locator('.print:not([data-side])');
-  await expect(front.locator('.place')).toHaveText(visit.name);
-  await expect(front.locator('img')).toHaveAttribute('src',newerVisit.photo);
-  await expect(page.locator('#count')).toHaveText('03 / 03');
-  await expect(page.locator('#play')).toHaveAccessibleName('播放胶卷');
-  await page.goBack();
-  await expect(page.locator('#cityFilter')).toHaveValue('上海市');
-  await filmFrames(page).first().locator('.film-name').click();
-  await page.getByRole('button',{name:'较早一次'}).click();
-  await expect(page.locator('.visit-date time')).toHaveText('2025.05.01');
-  await page.getByRole('img',{name:'11 在'+visit.name+'的到访打卡照'}).click();
-  await expect(front.locator('time')).toHaveText('2025.05.01');
-  await expect(front.locator('img')).toHaveAttribute('src',olderVisit.photo);
-  await expect(page.locator('#count')).toHaveText('01 / 03');
-  await expect(page.locator('#play')).toHaveAccessibleName('播放胶卷');
+  for (const earlier of [false,true]) {
+    await expect(page.locator('#cityFilter')).toHaveValue('上海市');
+    await filmFrames(page).first().locator('img').click();
+    const detail=page.getByRole('dialog',{name:visit.name,exact:true});
+    await expect(detail).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    if (earlier) await detail.getByRole('button',{name:'较早一次'}).click();
+    const date=earlier?'2025.05.01':'2026.09.12';
+    const photo=earlier?olderVisit.photo:newerVisit.photo;
+    await expect(detail.locator('.visit-date time')).toHaveText(date);
+    const image=detail.getByRole('img',{name:'11 在'+visit.name+'的到访打卡照'});
+    await expect(image).toHaveAttribute('src',photo);
+    await image.click();
+    await expect(front.locator('.place')).toHaveText(visit.name);
+    await expect(front.locator('time')).toHaveText(date);
+    await expect(front.locator('img')).toHaveAttribute('src',photo);
+    await expect(page.locator('#count')).toHaveText(earlier?'01 / 03':'03 / 03');
+    await expect(page.locator('#play')).toHaveAccessibleName('播放胶卷');
+    if (!earlier) await page.goBack();
+  }
 });
